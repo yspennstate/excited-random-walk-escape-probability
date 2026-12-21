@@ -1,0 +1,1231 @@
+\documentclass[11pt]{article}
+\usepackage{iftex}
+\ifPDFTeX
+\pdfgentounicode=1
+\input{glyphtounicode}
+\usepackage[T1]{fontenc}
+\fi
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{array,longtable,booktabs}
+\usepackage{tikz}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,nameinlink]{cleveref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\PP}{\mathbf{P}}
+\newcommand{\EE}{\mathbf{E}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\esc}{\mathrm{esc}}
+\hypersetup{pdftitle={Exact Linear Systems and Certified Enclosures for the Escape Probability of One-Dimensional Excited Random Walks},pdfauthor={Yitzchak Shmalo}}
+\setlength{\emergencystretch}{1em}
+\title{\parbox{\linewidth}{\centering\fontsize{17}{24}\selectfont
+Exact Linear Systems and Certif\kern.035em ied Enclosures\\
+for the Escape Probability of One-Dimensional\\
+Excited Random Walks\par}}
+\author{Yitzchak Shmalo\thanks{Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer
+Science and Engineering, The Hebrew University of Jerusalem, Jerusalem, Israel. Work done while in research partnership with Axia
+(BRAG Research Partnership).}}
+\date{December 2026}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
+\renewcommand{\topfraction}{.8}
+\renewcommand{\textfraction}{.18}
+\renewcommand{\floatpagefraction}{.66}
+\begin{document}
+\maketitle
+\begin{abstract}
+We compute the probability that a one-dimensional excited random walk
+never returns to its starting point. The cookie stacks are independent
+and identically distributed across sites, with expected total drift
+$\delta>1$. If all cookies after the first $M$ are fair, the probability
+is given by an invertible $M\times M$ linear system. We express its
+entries by hypergeometric functions and give a series with truncation
+error $O(N^{-1-\delta})$. With nonnegative drifts and possibly infinitely
+many biased cookies, a finite exit problem using $2K-2$ cookies gives
+two-sided bounds with error $O(K^{-\alpha})$ for $0<\alpha<\delta-1$.
+Swapping the last two cookies in $(19/20,9/10,17/20)$ lowers the escape
+probability by more than $0.003188$ at fixed total drift.
+\end{abstract}
+
+\noindent\textit{2020 Mathematics Subject Classification.} Primary 60K37; Secondary 60J80, 60G42, 33C20.
+
+\noindent\textit{Keywords.} Excited random walk, cookie random walk, escape probability, branching-like chain,
+supermartingale, generalized hypergeometric function.
+
+\section{Introduction}\label{sec:intro}
+
+\leavevmode\phantomsection\label{def:walk}An \emph{excited random walk} (or cookie random walk) on $\ZZ$ starts at the
+origin and moves to nearest neighbours using a stack of coins placed at each site. Upon its $j$-th departure from site
+$x\in\ZZ$, the walker steps right with probability $p_j(x)\in(0,1)$ and left with probability $1-p_j(x)$, using
+independent coin flips given the environment $\omega=(p_j(x))_{x\in\ZZ,\,j\ge1}$. Introduced by Benjamini and
+Wilson~\cite{BW03} (following Davis's earlier study of perturbed random walks~\cite{Dav96}) and extended to
+multi-cookie stacks by Zerner~\cite{Zer05} and Kosygina and Zerner~\cite{KZ08},
+the model allows both positive and negative local drifts.
+Kosygina and Zerner~\cite[Problem~3.12]{KZ13} asked how to compute the
+probability of never returning to the origin in the transient regime.
+\phantomsection\label{def:law}Throughout the paper, $\PP$ and $\EE$ denote probability and
+expectation averaged over the environment and the coin flips. We call this the annealed law.
+The stacks are independent and identically distributed (i.i.d.) across sites.
+The probabilities within a stack may be dependent. Ellipticity means that each cookie probability
+is strictly between zero and one almost surely. Write
+\begin{equation}\label{eq:drift}
+ \delta\ =\ \EE\Bigl[\sum_{j\ge1}(2p_j-1)\Bigr],
+\end{equation}
+where \phantomsection\label{def:stack}$(p_j)_{j\ge1}$ denotes one site's stack.
+We consider stacks with a uniformly bounded prefix followed by fair coins,
+or stacks with $p_j\ge 1/2$ for all $j$. In the second case $\delta$ may be infinite.
+
+For a bounded prefix, transience to the right is equivalent to $\delta>1$
+and positive limiting speed to $\delta>2$~\cite[Theorems~1 and~2]{KZ08}.
+Zerner~\cite{Zer05} treats recurrence and transience for nonnegative
+cookies. Basdevant and Singh~\cite{BS08} study the speed.
+Kosygina and Mountford~\cite{KM11} and Dolgopyat and Kosygina~\cite{DK12}
+derive limit laws. Peterson~\cite{Pet12} studies large deviations.
+Kosygina and Peterson~\cite{KP17} treat Markovian cookie stacks.
+The order of the cookies can matter even when $\delta$ stays fixed.
+For deterministic bounded stacks, moving a stronger cookie ahead
+of a weaker one gives a comparison in the partial order of Holmes
+and Salisbury~\cite{HS12}. Peterson~\cite[Example~1.1 and
+Theorem~1.8]{Pet13} proved strict monotonicity of the probability of
+staying positive at all positive times in the transient regime to the right.
+Shmalo~\cite{Sh26} proved in Theorem~1.1 that for nonnegative stacks of
+arbitrary depth the speed is positive exactly when $\delta>2$.
+The speed criterion does not give the escape probability.
+Here we ask for the annealed escape probability
+\begin{equation}\label{eq:esc}
+ \esc\ =\ \PP(\text{the walk never returns to }0).
+\end{equation}
+We answer the question of Kosygina and Zerner for the two classes above when
+$\delta>1$. The examples in \cref{cor:examples} keep even the first cookie
+fixed. Right transience and nearest-neighbour steps imply that no
+return is equivalent, up to a null event, to staying positive after time zero.
+Thus Peterson's result already determines the sign of the change.
+We compute its magnitude with explicit error bounds.
+
+\leavevmode\phantomsection\label{def:bigO}We use $O$ for a bound by a constant
+multiple in the indicated limit. Unless specified, constants may depend
+on the stack law and any fixed parameters.
+
+The forward branching-like chain of~\cite{KZ08,KZ14} counts the right
+crossings needed to complete an excursion. Its state space is infinite.
+For a bounded prefix we find a signed kernel that agrees with the transition
+law from every state $k\ge M$. The difference has only finitely many nonzero
+rows, each supported in the first $M$ columns. A generating function identity
+then reduces the hitting probability to an invertible $M\times M$ system
+(\cref{thm:bounded}). We give hypergeometric expressions for its entries
+and an explicit error bound for a faster series (\cref{prop:hyper}).
+
+When infinitely many cookies can be biased, we instead stop the chain
+at zero or on first reaching or crossing a height $K$. The finite exit
+system uses just $2K-2$ cookies at a site. A supermartingale controls the
+probability of returning from above. This gives two-sided enclosures with
+error $O(K^{-\alpha})$ for every $0<\alpha<\delta-1$ (\cref{thm:exit}).
+
+\subsection*{Main results and organization}
+
+\leavevmode\phantomsection\label{def:word}Suppose first that $M\ge1$ and $p_j=1/2$ for all $j>M$.
+Let $W$ denote the random word of the first $M$
+arrows at a fresh site, with \phantomsection\label{def:SF}$S$ right arrows and $F=M-S$ left arrows (failures), so that
+$\delta=\EE[S-F]$. For $1\le k\le M$, let $s_k$ count the number of right arrows preceding the $k$-th left arrow on the
+event $\{F\ge k\}$. \phantomsection\label{def:ind}We use $\ind_E$ for the indicator of an event $E$.
+\phantomsection\label{def:gf}We work with a complex variable $z\in\CC$ and write $u=1-z$.
+For generating functions we take $0^0=1$ and $z^\infty=0$ when $|z|<1$.
+\phantomsection\label{def:coeff}The notation $[z^j]$ extracts the coefficient of $z^j$ at zero, and $[u^j]$ does the same at $u=0$.
+\phantomsection\label{def:empty}An empty product is one.
+Define the map $g$, the stack polynomial $A$ and its expansion in $u=1-z$ by
+\begin{equation}\label{eq:gA}
+ g(z)\ =\ \frac{1}{2-z},\qquad A(z)\ =\ \EE\bigl[z^S(2-z)^F\bigr],\qquad a(u)\ =\ A(1-u).
+\end{equation}
+\phantomsection\label{def:gn}Write $b=1/(1-z)$, $g_n(z)=1-1/(n+b)$ for the $n$-th iterate of $g$, and
+$W_n(z)=\prod_{i=0}^{n-1}A(g_i(z))$ with $W_0(z)=1$. Set
+\begin{equation}\label{eq:GB}
+ G_k(z)\ =\ \sum_{n=0}^{\infty} W_n(z)\,g_n(z)^k,\qquad B_{kj}\ =\ [z^j]\,G_k(z)\qquad(k\ge0,\ 0\le j<M),
+\end{equation}
+and for $1\le k<M$ define the polynomial of degree at most $M-k$ by
+\begin{equation}\label{eq:Dk}
+ D_k(z)\ =\ \EE\Bigl[\ind_{\{F\ge k\}}\bigl(z^{s_k}-z^S(2-z)^{F-k}\bigr)\Bigr].
+\end{equation}
+
+The two words in \cref{fig:words} give the same term in $A(z)$ and different terms in $D_1(z)$.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=1.03cm,y=0.95cm,font=\small]
+ \foreach \x in {1,2,3,4,5} {
+   \node at (\x,1.75) {\x};
+   \draw[thin] (\x-.43,-.36) rectangle (\x+.43,.36);
+   \draw[thin] (\x-.43,.64) rectangle (\x+.43,1.36);
+ }
+ \node[left] at (0,1.75) {Visit};
+ \node[left] at (0,1) {First word};
+ \node[left] at (0,0) {Second word};
+ \foreach \x in {1,2,4} \draw[->,thick] (\x-.27,1)--(\x+.27,1);
+ \foreach \x in {3,5} \draw[<-,very thick] (\x-.27,1)--(\x+.27,1);
+ \foreach \x in {1,3,5} \draw[->,thick] (\x-.27,0)--(\x+.27,0);
+ \foreach \x in {2,4} \draw[<-,very thick] (\x-.27,0)--(\x+.27,0);
+ \node at (6.5,1.75) {$s_1$};
+ \node at (7.6,1.75) {$s_2$};
+ \node at (6.5,1) {$2$};
+ \node at (7.6,1) {$3$};
+ \node at (6.5,0) {$1$};
+ \node at (7.6,0) {$2$};
+\end{tikzpicture}
+\caption{Two possible words with $M=5$, $S=3$ and $F=2$.
+Read each row from the left. The first left arrow comes after two right
+arrows in the upper word and after one in the lower word.
+Both words contribute $z^3(2-z)^2$ to $A$, but their contributions to
+the correction in \eqref{eq:Dk} differ.}
+\label{fig:words}
+\end{figure}
+
+\begin{theorem}[Exact finite system for bounded stacks]\label{thm:bounded}
+Let the cookie stacks at distinct sites be i.i.d.\ and elliptic, with $p_j=1/2$ for $j>M$ and arbitrary dependence
+and drift signs within the first $M$ cookies and expected total drift $\delta>1$. Then for every $k\ge0$, the
+series $G_k(z)$ in \eqref{eq:GB} converges uniformly on $\{|z|\le1/2\}$, and $B_{kj}\to0$ as $k\to\infty$ for each $j$.
+\phantomsection\label{def:system}Let $v=(v_0,\dots,v_{M-1})$ and set
+$H_k=\sum_{j=0}^{M-1}B_{kj}v_j$ for $k\ge0$. The $M\times M$ linear system
+\begin{equation}\label{eq:system}
+ H_0\ =\ 1,\qquad v_k\ =\ \sum_{l=0}^{M-1}\bigl([z^l]\,D_k(z)\bigr)\,H_l\quad(1\le k<M),
+\end{equation}
+is nonsingular, and the annealed escape probability of the excited random walk equals
+\begin{equation}\label{eq:escformula}
+ \esc\ =\ \EE[p_1]\,(1-H_1).
+\end{equation}
+\end{theorem}
+
+By spatial reflection, the case $\delta<-1$ is obtained by replacing $p_j$
+with $1-p_j$.
+
+\begin{proposition}[Hypergeometric form and telescoping error bound]\label{prop:hyper}
+\leavevmode\phantomsection\label{def:roots}Under the hypotheses of \cref{thm:bounded}, write $a(u)=\sum_{m=0}^M a_m u^m=\prod_{i=1}^M(1-\lambda_i u)$ with
+$a_0=1$ and $a_1=-\delta$. The nonzero $\lambda_i\in\CC$ are the reciprocals of the roots
+of $a$, counted with multiplicity. Pad the list with zeros if $\deg a<M$.
+\begin{enumerate}
+\item[\textup{(i)}] \phantomsection\label{def:Fj}For $0\le j<M$, let $F_j(b)={}_{M+1}F_M(1,b-\lambda_1,\dots,b-\lambda_M;\,b,\dots,b,b+1,\dots,b+1;\,1)$ with
+$M-j$ lower parameters equal to $b$ and $j$ equal to $b+1$. Each $F_j(b)$ has parametric excess $\delta+j-1>0$, and
+for $0\le k<M$,
+\begin{equation}\label{eq:hyper}
+ G_k(z)\ =\ \sum_{j=0}^k \binom{k}{j}\Bigl(-\frac{1}{b}\Bigr)^j F_j(b),\qquad b=\frac{1}{1-z}.
+\end{equation}
+\item[\textup{(ii)}] \phantomsection\label{def:tel}Put $c=1/(\delta-1)$, $d_k=(-k-c(\delta-a_2))/\delta$,
+$T_k(z)=c/(1-z)+d_k$, and
+\begin{equation}\label{eq:Rk}
+ R_k(u)\ =\ (1-u)^k - \frac{c(1-a(u))}{u} + c\,a(u) - d_k(1-a(u)).
+\end{equation}
+Then $R_k$ is a polynomial satisfying $R_k(0)=R_k'(0)=0$, and on $\{|z|\le1/2\}$ with $u_n=1/(n+b)$,
+\begin{equation}\label{eq:tel}
+ G_k(z)\ =\ T_k(z)+\sum_{n=0}^{\infty} W_n(z)\,R_k(u_n).
+\end{equation}
+\phantomsection\label{def:tail}With $d_{\mathrm{tail}}=2\delta+\sum_{m=2}^M|a_m|$, $L=\max(2,\lceil\delta\rceil,\lceil d_{\mathrm{tail}}\rceil+1)$,
+$e_i=|a(t_i)|+t_i \nu_i\sum_{m=1}^M m|a_m|\nu_i^{m-1}$ for $t_i=1/(i+1)$ and $\nu_i=1/(i+2/3)$, and
+$C=\bigl(\prod_{i=0}^{L-1}e_i\bigr)L^\delta\exp(d_{\mathrm{tail}}/(L-1))$, every truncation at $N\ge L$ obeys
+\begin{equation}\label{eq:tailbound}
+ \Bigl|[z^j]\sum_{n=N}^{\infty} W_n(z)\,R_k(u_n)\Bigr|
+ \ \le\ 2^j\,\frac{C\,\|R_k\|_1}{(1+\delta)(N-1)^{1+\delta}}\qquad(0\le j<M),
+\end{equation}
+where \phantomsection\label{def:norm}$\|R_k\|_1$ is the sum of the absolute coefficients of $R_k$.
+\end{enumerate}
+\end{proposition}
+
+\begin{theorem}[Certified finite-exit enclosures for infinite-tail stacks]\label{thm:exit}
+Suppose the stacks at distinct sites are i.i.d.\ with $p_j\in[1/2,1)$ almost surely for every $j\ge1$ and
+$\delta=\EE[\sum_{j\ge1}(2p_j-1)]>1$ (possibly infinite). Fix $0<\alpha<\delta-1$, choose a finite prefix length
+$m\ge1$ with \phantomsection\label{def:deltam}$\delta_m=\EE[\sum_{j=1}^m(2p_j-1)]>1+\alpha$, and let $a(u)$ be the
+polynomial of the truncated baseline stack in which $p_j$ is replaced by $1/2$ for all $j>m$. Then there exists
+$u_*\in(0,1]$ such that
+\begin{equation}\label{eq:supercond}
+ a(u)(1+u)^{1+\alpha}\ \le\ 1\qquad(0\le u\le u_*).
+\end{equation}
+\phantomsection\label{def:fk}Set $z_*=1-u_*$ and $f(k)=\int_{z_*}^1 z^k(1-z)^{\alpha-1}\,dz$. For every integer
+\phantomsection\label{def:upper}$K\ge\max(2,m)$, let $J_K$ be the probability that the forward branching-like chain started at $1$ reaches a state at least $K$
+(including $\infty$) before hitting $0$, and set $U=\EE[p_1]J_K$. Then $J_K$ is the first component of the unique solution of an invertible $(K-1)\times(K-1)$
+linear system determined solely by the first $2K-2$ cookies per site, and
+\begin{equation}\label{eq:enclosure}
+ U\Bigl(1-\frac{f(K)}{f(m-1)}\Bigr)\ \le\ \esc\ \le\ U,\qquad f(K)\ \le\ \mathrm{B}(K+1,\alpha)\ =\ O(K^{-\alpha}),
+\end{equation}
+where the implied constant depends only on $\alpha$. If in addition $\EE[f(S_k)]\le f(k)$ holds for every
+$1\le k<m$, then $f(m-1)$ in \eqref{eq:enclosure} may be replaced by $f(0)$. The same conclusions hold for any prefix $m$
+for which \eqref{eq:supercond} is verified directly on some interval $[0,u_*]$ with $u_*>0$.
+\end{theorem}
+
+\begin{corollary}[Sensitivity to cookie ordering]\label{cor:examples}
+\phantomsection\label{def:det}Write $\esc$ with a list of probabilities $p_1,\ldots,p_M$ for the walk with that deterministic prefix
+and fair coins thereafter. The following two stacks have $\delta=12/5$ and the same
+first cookie. Swapping the next two cookies gives
+\begin{align*}
+ \esc(19/20,9/10,17/20)\ &\in\ [0.89381259606,\ 0.89381259608],\\
+ \esc(19/20,17/20,9/10)\ &\in\ [0.89062441681,\ 0.89062441683],
+\end{align*}
+a decrease of at least $3.18817923\times10^{-3}$. Additional certified enclosures for randomized stacks, signed drifts,
+and an infinite-tail stack appear in \cref{tab:examples}.
+\end{corollary}
+
+\Cref{sec:forward} recalls the forward branching-like chain and proves
+the excursion identity $\esc=\EE[p_1](1-h_1)$. \Cref{sec:bounded} proves \cref{thm:bounded} and \cref{prop:hyper}.
+\Cref{sec:exit} proves \cref{thm:exit}. \Cref{sec:examples} documents the certified computations for
+\cref{cor:examples} and the infinite-tail example, followed by open problems and declarations.
+
+\section{The forward branching-like chain}\label{sec:forward}
+
+\leavevmode\phantomsection\label{def:chain}At each site $x\in\ZZ$, realize the cookie transitions as an infinite
+chronological sequence of arrows (right or left) whose $j$-th arrow points right with probability $p_j(x)$,
+independently across $j$ given the stack at $x$. For each integer $k\ge0$, let $S_k$ be the number of right arrows
+appearing before the $k$-th left arrow at a fresh site, with $S_0=0$ (and $S_k=\infty$ if fewer than $k$ left arrows
+occur). Define the \emph{forward branching-like chain} $V=(V_n)_{n\ge0}$ on $\ZZ_{\ge0}\cup\{\infty\}$ by letting $0$
+and $\infty$ be absorbing states and replacing $V_n=k\ge1$ by an independent copy of $S_k$ at generation $n+1$. Write
+\phantomsection\label{def:hk}$h_k=\PP_k(V\text{ ever hits }0)$ and \phantomsection\label{def:P}$P$ for the transition
+kernel of $V$, with entries $P_{kj}=\PP_k(V_1=j)$. The subscript $k$ on $\PP_k$ or
+$\EE_k$ specifies $V_0=k$. In particular $h_0=1$ and $h_\infty=0$.
+We include $\infty$ in an upper exit, writing $V_n\ge K$ even if $V_n=\infty$.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.95]
+ % Site x=0
+ \draw[thick] (0,0) circle (2.4pt);
+ \node[below] at (0,-0.45) {$x=0$};
+ \draw[->,thick] (0.16,0.10) -- (2.64,0.10);
+ \node[above] at (1.40,0.14) {$\EE[p_1]$};
+ % Site x=1
+ \draw[thick,fill=black] (2.8,0) circle (2.4pt);
+ \node[below] at (2.8,-0.45) {$x=1$};
+ \node[above] at (2.8,0.52) {$V_0=1$};
+ \draw[->,thick] (2.96,0.24) -- (5.44,0.24);
+ \draw[->,thick] (2.96,0.06) -- (5.44,0.06);
+ \draw[->,dashed] (2.64,-0.14) -- (0.16,-0.14);
+ \node[below] at (1.40,-0.18) {\footnotesize $1\text{st left}$};
+ % Site x=2
+ \draw[thick,fill=black] (5.6,0) circle (2.4pt);
+ \node[below] at (5.6,-0.45) {$x=2$};
+ \node[above] at (5.6,0.52) {$V_1=S_1=2$};
+ \draw[->,thick] (5.76,0.28) -- (8.24,0.28);
+ \draw[->,thick] (5.76,0.12) -- (8.24,0.12);
+ \draw[->,thick] (5.76,-0.04) -- (8.24,-0.04);
+ \draw[->,dashed] (5.44,-0.14) -- (2.96,-0.14);
+ \draw[->,dashed] (5.44,-0.28) -- (2.96,-0.28);
+ % Site x=3
+ \draw[thick,fill=black] (8.4,0) circle (2.4pt);
+ \node[below] at (8.4,-0.45) {$x=3$};
+ \node[above] at (8.4,0.52) {$V_2=S_2=3$};
+ \node[right] at (8.75,0.08) {$\cdots$};
+ \draw[->,thick] (0.35,-1.47) -- (1.00,-1.47);
+ \node[right] at (1.05,-1.47) {\footnotesize right crossings};
+ \draw[->,dashed] (5.55,-1.47) -- (4.90,-1.47);
+ \node[right] at (5.6,-1.47) {\footnotesize left crossings};
+\end{tikzpicture}
+\caption{Counts needed for a return to the origin. For a completed excursion, each right
+crossing is paired with a left crossing. Here the first left arrow at site $1$ comes after
+two right arrows. This requires two left arrows at site $2$, preceded by three right
+arrows in the pictured example. Counts $S_k$ at distinct sites use fresh stacks.}
+\label{fig:forward}
+\end{figure}
+
+\begin{lemma}[Excursion identity]\label{lem:excursion}
+Under the assumptions of either \cref{thm:bounded} or \cref{thm:exit}, the annealed escape probability satisfies
+\begin{equation}\label{eq:excursion}
+ \esc\ =\ \EE[p_1]\,(1-h_1).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Because the cookie stack at $0$ is independent of the stacks on $\ZZ\setminus\{0\}$, the first step goes right with
+probability $\EE[p_1]$ and left with probability $1-\EE[p_1]$. If the first step goes left to $-1$, the walk hits $0$
+almost surely: in the bounded-stack setting of \cref{thm:bounded}, right transience for $\delta>1$~\cite[Theorem~1 and
+Section~2]{KZ08} prevents escape to $-\infty$; in the nonnegative infinite-stack setting of \cref{thm:exit}, coupling
+every step on $(-\infty,0)$ with a simple symmetric random walk using the same chronological uniforms forces an
+almost-sure return to $0$.
+
+Suppose the first step is to $1$. We recall the excursion construction
+of~\cite[Section~2]{KZ14} and give the pathwise argument, including the case
+of an infinite stack. For a return to $0$, the single crossing from $0$ to $1$
+must be matched by one crossing back. The right arrows used at $1$ before
+that crossing count exactly the returns needed from $2$. Continuing in this
+way, the number of right arrows required at $x$ is the number before its
+$V_{x-1}$-th left arrow (\cref{fig:forward}). Thus a finite excursion forces
+$V$ to hit zero by its largest visited site.
+
+Conversely, if $V$ hits zero, take the first such positive site. At that
+site the arrows needed for the prescribed returns are all left arrows.
+Work downwards. Each required right step at the preceding site now
+has a finite returning excursion available, in chronological order.
+There are only finitely many such steps at each site, since a value
+$\infty$ would have been absorbing. This constructs the finite return to
+$0$ using the actual arrows. Independence across sites gives the stated
+chain law. The conditional probability of escape is therefore $1-h_1$.
+\end{proof}
+
+\section{The finite system for bounded stacks}\label{sec:bounded}
+
+\begin{proof}[Proof of \cref{thm:bounded}]
+Let $W$ be the random word of the first $M$ arrows at a site, with $S$ right arrows and $F=M-S$ left arrows. After the
+first $M$ arrows all remaining coins are fair, so the number of right arrows before a single fair left arrow has
+generating function $g(z)=\sum_{r\ge0}2^{-r-1}z^r=1/(2-z)$.
+
+\emph{Kernel decomposition.} \phantomsection\label{def:Q}Define a signed operator $Q$ on the nonnegative integers $\ZZ_{\ge0}$ by its row
+generating functions $Q_k(z)=\sum_{l\ge0}Q_{kl}z^l=A(z)g(z)^k$ for $k\ge0$, including the artificial row $k=0$. Because
+$A(z)$ is a polynomial of degree at most $M$ and $g(z)$ has its only pole at $z=2$, every row of $Q$ is absolutely
+summable. Indeed the row $k=0$ has finite support. For a fixed $k\ge1$,
+the coefficients of $(2-z)^{-k}$ are $2^{-k-l}\binom{k+l-1}{l}$, so
+$Q_{kl}=O_k((1+l)^{k-1}2^{-l})$. The subscript on $O$ permits dependence on $k$.
+Since $A(1)=1$ and $g$ is nonconstant, the functions $A(z)g(z)^k$
+are linearly independent. It is the difference $P-Q$ that has finite rank.
+For $k\ge1$, \phantomsection\label{def:Pk}let $P_k(z)=\EE[z^{S_k}]$ be the $k$-th row
+generating function of $P$. On the event $\{F<k\}$, the first $M$ arrows contain $F$ failures and $S$ rights, and the
+remaining $k-F$ failures are drawn from fair coins, contributing $z^S g(z)^{k-F}=z^S(2-z)^F g(z)^k$. On the event
+$\{F\ge k\}$, the $k$-th failure occurs within $W$ after $s_k$ rights, contributing $z^{s_k}$. Subtracting
+$Q_k(z)=\EE[z^S(2-z)^F g(z)^k]$ therefore gives
+\[
+ D_k(z)\ =\ P_k(z)-Q_k(z)\ =\ \EE\Bigl[\ind_{\{F\ge k\}}\bigl(z^{s_k}-z^S(2-z)^{F-k}\bigr)\Bigr].
+\]
+Since $s_k\le S\le M-k$ on $\{F\ge k\}$ and $S+(F-k)=M-k$, each $D_k(z)$ is a polynomial of degree at most $M-k$ for
+$1\le k<M$, and $D_k(z)\equiv0$ for all $k\ge M$ (at $k=M$, $\{F\ge M\}$ forces $F=M$, $S=s_M=0$, so the bracket
+vanishes identically).
+
+\Cref{fig:support} displays the possible nonzero coefficients for $M=5$.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=.7cm,y=.53cm,font=\small]
+ \foreach \l in {0,...,5} \node at (\l,0) {$\l$};
+ \node[left] at (-.6,0) {$k\backslash l$};
+ \foreach \k in {1,...,5} {
+  \node at (-1,-\k) {$\k$};
+  \foreach \l in {0,...,5} {
+   \pgfmathtruncatemacro{\idx}{\k+\l}
+   \ifnum\idx<6
+    \ifnum\k<5
+     \fill (\l,-\k) circle (2.1pt);
+    \else
+     \node at (\l,-\k) {$0$};
+    \fi
+   \else
+    \node at (\l,-\k) {$0$};
+   \fi
+  }
+ }
+ \draw (-.48,-.46) rectangle (5.48,-5.54);
+ \draw[thick] (4.5,-.46)--(4.5,-1.5)--(3.5,-1.5)--(3.5,-2.5)--(2.5,-2.5)--(2.5,-3.5)--(1.5,-3.5)--(1.5,-4.5)--(-.48,-4.5);
+ \node[right] at (6.5,-1.5) {$[z^l]D_k(z)$ for $M=5$};
+ \fill (7,-3) circle (2.1pt);
+ \node[right] at (7.45,-3) {possibly nonzero};
+ \node at (7,-4.3) {$0$};
+ \node[right] at (7.45,-4.3) {forced zero};
+\end{tikzpicture}
+\caption{The correction on positive rows. The degree bound permits
+$l\le M-k$ until $k=M$. The last possible constant term vanishes
+there as well. The boundary row $k=0$ is handled separately.}
+\label{fig:support}
+\end{figure}
+
+\leavevmode\phantomsection\label{def:disk}\emph{Uniform convergence of the Neumann series.} For $|z|\le1/2$, we have $\operatorname{Re}b=\operatorname{Re}(1/(1-z))\ge2/3$.
+The disk in \cref{fig:disk} gives the bound on the real part by
+completing the square in $\lvert b-1\rvert^2\le\lvert b\rvert^2/4$.
+In fact $g_0(z)=z=1-1/b$ and
+\[
+ g\bigl(g_n(z)\bigr)\ =\ \frac{1}{2-\bigl(1-\frac{1}{n+b}\bigr)}\ =\ \frac{n+b}{n+b+1}\ =\ 1-\frac{1}{n+1+b}\ =\ g_{n+1}(z).
+\]
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=1.61cm,y=1.61cm,font=\small]
+ \draw[->] (-.83,0)--(.91,0);
+ \draw[->] (0,-.76)--(0,.81);
+ \draw[thick] (0,0) circle[radius=.805cm];
+ \fill (-.5,0) circle (1.35pt) node[below left] {$-\frac12$};
+ \fill (.5,0) circle (1.35pt) node[below right] {$\frac12$};
+ \node at (0,-1) {$z$};
+ \draw[->,thick] (1.25,0)--(2.68,0) node[midway,above=4pt] {$b=\dfrac{1}{1-z}$};
+ \begin{scope}[shift={(3.1,0)}]
+  \draw[->] (-.08,0)--(2.47,0);
+  \draw[->] (0,-.76)--(0,.81);
+  \draw[thick] (1.333333,0) circle[radius=1.073333cm];
+  \draw[dashed] (.666667,-.7)--(.666667,.7);
+  \fill (.666667,0) circle (1.35pt) node[below left] {$\frac23$};
+  \fill (1.333333,0) circle (1.35pt) node[below] {$\frac43$};
+  \fill (2,0) circle (1.35pt) node[below right] {$2$};
+  \node at (1.333333,-1) {$b$};
+ \end{scope}
+\end{tikzpicture}
+\caption{The image of the coefficient disk. The inequality
+$\lvert b-1\rvert\le\lvert b\rvert/2$ is equivalent to
+$\lvert b-4/3\rvert\le 2/3$. The left tangent gives
+$\operatorname{Re} b\ge 2/3$ uniformly, including the boundary.}
+\label{fig:disk}
+\end{figure}
+
+Furthermore, for every $n\ge0$ and $|z|\le1/2$,
+\[
+ |g_n(z)|^2\ =\ \Bigl|1-\frac{1}{n+b}\Bigr|^2\ =\ 1-\frac{2(n+\operatorname{Re}b)-1}{|n+b|^2}\ <\ 1,
+\]
+since $2(n+\operatorname{Re}b)-1\ge4/3-1=1/3>0$. Expanding $a(u)=A(1-u)=1-\delta u+O(u^2)$ yields
+$A(g_i(z))=a(1/(i+b))=1-\delta/(i+b)+O(i^{-2})$ uniformly on $\{|z|\le1/2\}$, whence $W_n(z)=O((1+n)^{-\delta})$
+uniformly on $\{|z|\le1/2\}$ (a fully explicit bound is proved in \cref{prop:hyper}(ii) below). Because $\delta>1$, the
+series $G_k(z)=\sum_{n\ge0}W_n(z)g_n(z)^k$ converges uniformly and absolutely on $\{|z|\le1/2\}$, bounded independently
+of $k$. For fixed $n$, $|g_n(z)|<1$ throughout the closed disc,
+so $g_n(z)^k\to0$ there as $k\to\infty$. The bound
+$|W_n(z)g_n(z)^k|\le |W_n(z)|=O((1+n)^{-\delta})$
+is summable independently of $k$ and $z$. Dominated convergence gives
+$G_k(z)\to0$ pointwise. On $|z|=1/2$ the same sum bounds $|G_k(z)|$.
+Applying dominated convergence to Cauchy's coefficient integral on
+this circle gives $B_{kj}\to0$ for each fixed $j$.
+
+\emph{A right inverse on finitely supported data.}
+Write \phantomsection\label{def:I}$I$ for the identity. By definition $Q_k(g_n(z))=A(g_n(z))g_{n+1}(z)^k$, so multiplying by
+$W_n(z)$ gives $W_n(z)Q_k(g_n(z))=W_{n+1}(z)g_{n+1}(z)^k$. Summing over $n\ge0$ telescopes:
+\begin{equation}\label{eq:Neumann}
+ G_k(z)-\sum_{l=0}^{\infty}Q_{kl}\,G_l(z)\ =\ \sum_{n=0}^{\infty}\Bigl(W_n(z)g_n(z)^k-W_{n+1}(z)g_{n+1}(z)^k\Bigr)\ =\ z^k.
+\end{equation}
+Interchanging the sum over $l$ with the sum over $n$ is justified by Fubini's theorem because $\sum_l|Q_{kl}|<\infty$
+and $|W_n(z)g_n(z)^l|\le |W_n(z)|=O((1+n)^{-\delta})$ uniformly in $l$ and $z$.
+Multiply the coefficient of $z^j$ by $v_j$ and sum over $0\le j<M$. This gives
+\begin{equation}\label{eq:IQ}
+ H_k-(QH)_k\ =\ v_k\quad(0\le k<M),\qquad H_k-(QH)_k\ =\ 0\quad(k\ge M).
+\end{equation}
+Since $P_k=Q_k+D_k$ for $1\le k<M$ and $P_k=Q_k$ for $k\ge M$, imposing $v_k=\sum_{l=0}^{M-1}([z^l]D_k(z))H_l$ for
+$1\le k<M$ is equivalent to $(PH)_k=H_k$ for every $k\ge1$.
+
+\emph{Nonsingularity.} We now show that any such harmonic $H$ satisfies $H_k=H_0 h_k$, which immediately proves both
+nonsingularity and the formula \eqref{eq:escformula}. Because $B_{kj}\to0$ as $k\to\infty$, any vector $H$ built from
+$v_0,\dots,v_{M-1}$ is bounded and vanishes at infinity. By ellipticity, from every state $k$ in a fixed finite set
+\phantomsection\label{def:finite}$\{1,\dots,R\}$, the probability that the next $k$ arrows are all left (causing immediate absorption at $0$) is bounded
+below by a strictly positive constant depending only on $R$. By the strong Markov property, the chain $V$ therefore
+cannot visit $\{1,\dots,R\}$ infinitely often without hitting $0$. Hence on the event $\{V\text{ never hits }0\}$ we
+have $V_n\to\infty$ almost surely. Since $(H_{V_n})_{n\ge0}$ is a bounded martingale, dominated convergence yields
+$H_k=\EE_k[\lim_{n\to\infty}H_{V_n}]=H_0 h_k$ for every $k\ge0$.
+
+In particular, for the homogeneous system obtained by replacing $H_0=1$ with $H_0=0$, we obtain $H_k=0$ for every
+$k\ge0$, and \eqref{eq:IQ} then forces $v_k=H_k-(QH)_k=0$ for all $0\le k<M$ (including $v_0$). Thus the $M\times M$
+linear system \eqref{eq:system} is invertible. Its unique solution satisfies $H_0=1$, hence $H_k=h_k$ for all $k\ge0$,
+and \cref{lem:excursion} gives $\esc=\EE[p_1](1-H_1)$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:hyper}]
+\emph{Part \textup{(i)}.} Factoring $a(u)=\prod_{i=1}^M(1-\lambda_i u)$ (where for a deterministic stack one simply has
+$\lambda_i=2p_i-1$) gives $A(g_r(z))=a(1/(r+b))=\prod_{i=1}^M(r+b-\lambda_i)/(r+b)$. Taking the product over $0\le r<n$ produces
+\[
+ W_n(z)\ =\ \prod_{i=1}^M \frac{(b-\lambda_i)_n}{(b)_n},
+\]
+where \phantomsection\label{def:poch}$(x)_n=x(x+1)\cdots(x+n-1)$ is the rising factorial. Expanding
+$g_n(z)^k=(1-1/(n+b))^k$ by the binomial theorem and using $(n+b)^{-1}=(b)_n/(b\,(b+1)_n)$ gives
+\[
+ g_n(z)^k\ =\ \sum_{j=0}^k\binom{k}{j}\Bigl(-\frac{1}{b}\Bigr)^j\frac{(b)_n^j}{(b+1)_n^j}.
+\]
+Multiplying by $W_n(z)$ and summing over $n\ge0$ yields \eqref{eq:hyper} term by term, noting that $(1)_n=n!$ cancels
+the denominator $n!$ in ${}_{M+1}F_M(1)$. The parametric excess is
+\[
+ \bigl((M-j)b+j(b+1)\bigr)-\Bigl(1+\sum_{i=1}^M(b-\lambda_i)\Bigr)\ =\ \sum_{i=1}^M \lambda_i + j - 1\ =\ \delta+j-1\ >\ 0,
+\]
+confirming absolute convergence of every $F_j(b)$.
+
+\emph{Part \textup{(ii)}.} Let $T_k(z)=c/(1-z)+d_k$ with $c=1/(\delta-1)$ and $d_k=(-k-c(\delta-a_2))/\delta$. Since
+$1-g(z)=(1-z)/(2-z)=u/(1+u)$ for $u=1-z$, we compute
+\[
+ T_k(z)-A(z)T_k(g(z))\ =\ c\Bigl(\frac{1}{u}-a(u)\frac{1+u}{u}\Bigr)+d_k(1-a(u))
+ \ =\ \frac{c(1-a(u))}{u}-c\,a(u)+d_k(1-a(u)).
+\]
+Subtracting this identity from $z^k=(1-u)^k$ produces exactly the polynomial $R_k(u)$ in \eqref{eq:Rk}. Using
+$a(u)=1-\delta u+a_2 u^2+O(u^3)$, we check its first two coefficients:
+\begin{align*}
+ [u^0]R_k\ &=\ 1-c\delta+c\ =\ 1-c(\delta-1)\ =\ 0,\\
+ [u^1]R_k\ &=\ -k+c a_2-c\delta-d_k\delta\ =\ -k-c(\delta-a_2)-d_k\delta\ =\ 0.
+\end{align*}
+Evaluating $T_k(g_n)-A(g_n)T_k(g_{n+1})$ against $W_n(z)$ telescopes: since $T_k(g_n(z))=c(n+b)+d_k=O(n)$ and
+$W_n(z)=O(n^{-\delta})$ with $\delta>1$, the boundary term $W_n(z)T_k(g_n(z))=O(n^{1-\delta})\to0$, yielding
+\eqref{eq:tel}.
+
+The cancellation is shown in \cref{fig:cancel}.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=2.45cm,y=.65cm,font=\small]
+ \node at (0,0) {$T_k(z)$};
+ \node at (1,0) {$-W_1T_k(g_1)$};
+ \node at (1,-1) {$+W_1T_k(g_1)$};
+ \node at (2,-1) {$-W_2T_k(g_2)$};
+ \node at (2,-2) {$+W_2T_k(g_2)$};
+ \node at (3,-2) {$-W_3T_k(g_3)$};
+ \foreach \x/\y in {1/0,2/-1} {
+  \draw[rounded corners=3pt] (\x-.44,\y+.40) rectangle (\x+.44,\y-1.40);
+ }
+ \draw (0,-2.61)--(3.48,-2.61);
+ \node at (0,-3.25) {$T_k(z)$};
+ \node at (3,-3.25) {$-W_3T_k(g_3)$};
+\end{tikzpicture}
+\caption{Cancellation through the first three terms in \eqref{eq:tel}.
+In each box the two contributions have opposite signs.
+After $N$ terms the final contribution has size $O(N^{1-\delta})$.
+Writing $W_n$ and $g_n$ without their argument means evaluation at $z$.}
+\label{fig:cancel}
+\end{figure}
+
+For the explicit tail bound on $\{|z|\le1/2\}$, note that $\operatorname{Re}b\ge2/3$, $|b|\le2$, and $|b-1|\le1$. With
+\phantomsection\label{def:ui}$u_i=1/(i+b)$, for $i\ge L$ we have $u_i=1/i-(b/i)(1/(i+b))$, so $|u_i-1/i|\le2/i^2$ and $|u_i|\le1/i$, giving
+\[
+ |a(u_i)|\ \le\ \Bigl|1-\frac{\delta}{i}\Bigr|+\frac{2\delta}{i^2}+\sum_{m=2}^M\frac{|a_m|}{i^m}
+ \ \le\ 1-\frac{\delta}{i}+\frac{d_{\mathrm{tail}}}{i^2},
+\]
+since $i\ge L>\delta$. For $0\le i<L$, put $t_i=1/(i+1)$ and $\nu_i=1/(i+2/3)$. Because $|i+b|\ge i+\operatorname{Re}b\ge i+2/3$
+and $|(i+b)-(i+1)|=|b-1|\le1$, we have $|u_i|\le \nu_i$ and $|u_i-t_i|\le t_i \nu_i$, whence by the mean-value inequality on
+the segment between $t_i$ and $u_i$, $|a(u_i)|\le e_i$. Multiplying over $i<n$ for $n\ge L$ using
+$\log(1-\delta/i+d_{\mathrm{tail}}/i^2)\le-\delta/i+d_{\mathrm{tail}}/i^2$, $\sum_{i=L}^{n-1}i^{-1}\ge\log(n/L)$, and
+$\sum_{i=L}^{\infty}i^{-2}\le(L-1)^{-1}$ gives $|W_n(z)|\le C\,n^{-\delta}$ on $\{|z|\le1/2\}$. Finally, because
+$R_k$ starts at degree $2$ and $|u_n|\le1/n$, we have $|R_k(u_n)|\le\|R_k\|_1 n^{-2}$ for $n\ge1$. Comparing the tail
+sum with an integral gives
+\[
+ \sup_{|z|\le1/2}\Bigl|\sum_{n=N}^{\infty}W_n(z)R_k(u_n)\Bigr|
+ \ \le\ C\,\|R_k\|_1\sum_{n=N}^{\infty}n^{-2-\delta}
+ \ \le\ \frac{C\,\|R_k\|_1}{(1+\delta)(N-1)^{1+\delta}}.
+\]
+Applying Cauchy's coefficient estimate on the circle $|z|=1/2$ multiplies the supremum by $2^j$, proving
+\eqref{eq:tailbound}. In the integral comparison, \phantomsection\label{def:tailx}$x$
+runs from $N-1$ to infinity. The shift to $N-1$ is illustrated in \cref{fig:tail}.
+\end{proof}
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=1.46cm,y=2.15cm,font=\small]
+ \draw[->] (-.32,0)--(4.6,0);
+ \draw[->] (-.18,-.05)--(-.18,1.17);
+ \draw[thick,domain=0:4.25,samples=80,smooth,variable=\x] plot({\x},{(5/(5+\x))^4});
+ \foreach \i/\height in {1/.482253,2/.260308,3/.152588,4/.09526}{
+  \draw (\i-1,0) rectangle (\i,\height);
+  \fill (\i,\height) circle (1.6pt);
+ }
+ \foreach \i/\t in {0/{N-1},1/N,2/{N+1},3/{N+2},4/{N+3}} \node[below] at (\i,0) {$\t$};
+ \node[right] at (1.7,.92) {$5^4 x^{-2-\delta}$};
+ \draw[->] (1.68,.88) to[bend left=18] (1.12,.49);
+\end{tikzpicture}
+\caption{The integral comparison with horizontal coordinate $x$ starts at $N-1$. The rectangle ending
+at $n$ has unscaled area $n^{-2-\delta}$ and lies under the decreasing curve.
+Here $N=6$ and $\delta=2$, with all heights multiplied by $5^4$
+for visibility.}
+\label{fig:tail}
+\end{figure}
+
+\section{Infinite-tail stacks: supermartingale exit enclosures}\label{sec:exit}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.92]
+ \draw[thick] (0,0) -- (10.2,0);
+ \draw[thick,fill=white] (0,0) circle (3.5pt);
+ \node[below] at (0,-0.32) {$0$ (extinct)};
+ \node[above] at (0,0.28) {$h_0=1$};
+ \foreach \x/\lbl in {1.6/$1$, 3.1/$2$, 4.8/$m$, 7.9/$K-1$} {
+   \fill (\x,0) circle (2.2pt);
+   \node[below] at (\x,-0.30) {\lbl};
+ }
+ \node[fill=white,inner sep=2pt] at (6.35,0.0) {$\cdots$};
+ \draw[thick,fill=black] (9.6,0) circle (3.5pt);
+ \node[below] at (9.6,-0.32) {$K$ (exit)};
+ \node[right] at (10.35,0.0) {$h_K\le\dfrac{f(K)}{f(m-1)}$};
+ \draw[dashed] (4.8,0.13) -- (4.8,0.85);
+ \draw[->,thick] (1.6,0.35) to[bend left=24] node[above] {$J_K$ (upper exit)} (9.5,0.35);
+ \draw[thin] (4.8,-0.95) -- (9.6,-0.95);
+ \draw[thin] (4.8,-0.85) -- (4.8,-1.05);
+ \draw[thin] (9.6,-0.85) -- (9.6,-1.05);
+ \node[below] at (7.2,-0.98) {\footnotesize supermartingale region ($k\ge m$)};
+\end{tikzpicture}
+\caption{Finite-exit strip for \cref{thm:exit}. Solving the $(K-1)\times(K-1)$ Dirichlet exit problem on
+$\{1,\dots,K-1\}$ determines $J_K$ using only the first $2K-2$ cookies per site.
+The arc represents an exit event that may take many steps and may overshoot $K$.
+The bound $f(K)/f(m-1)$ applies to every exit height at least $K$.}
+\label{fig:exit}
+\end{figure}
+
+\begin{proof}[Proof of \cref{thm:exit}]
+Since $\delta_m\to\delta>1+\alpha$ by monotone convergence (as $2p_j-1\ge0$ almost surely), we may fix $m\ge1$ with
+$\delta_m>1+\alpha$. \phantomsection\label{def:baseline}Let $a(u)$ be the polynomial of the baseline stack obtained by replacing $p_j$ with $1/2$ for all
+$j>m$. Its generating polynomial is $A(z)=a(1-z)$. At $u=0$ the function $\phi(u)=a(u)(1+u)^{1+\alpha}$ satisfies $\phi(0)=1$ and
+$\phi'(0)=1+\alpha-\delta_m<0$, so there exists $u_*\in(0,1]$ such that \eqref{eq:supercond} holds on $[0,u_*]$. This is the only
+use of the strict prefix inequality. For the rest of the proof it suffices
+to have \eqref{eq:supercond} for the chosen prefix.
+
+\emph{Supermartingale property.} Set $z_*=1-u_*\in[0,1)$ and $f(k)=\int_{z_*}^1 z^k(1-z)^{\alpha-1}\,dz$. The integrand is positive and strictly decreasing in $k$ on
+$(z_*,1)$. It tends to zero there and is bounded by the integrable
+function $(1-z)^{\alpha-1}$. Dominated convergence gives $f(k)\to0$. \phantomsection\label{def:Sbase}Let $S_k^{\mathrm{base}}$ be the offspring count
+of the truncated baseline stack. For every $k\ge m$, the baseline transition generating function is
+$\EE[z^{S_k^{\mathrm{base}}}]=A(z)g(z)^k$, so Tonelli's theorem gives
+\[
+ \EE\bigl[f(S_k^{\mathrm{base}})\bigr]\ =\ \int_{z_*}^1 A(z)\,g(z)^k\,(1-z)^{\alpha-1}\,dz.
+\]
+\phantomsection\label{def:substitute}Substitute $t=g(z)=1/(2-z)$, which maps $[z_*,1]$ smoothly onto $[g(z_*),1]$. Then $2-z=1/t$, $1-z=(1-t)/t$, and
+$dz=t^{-2}\,dt$, so that
+\[
+ (1-z)^{\alpha-1}\,dz\ =\ \frac{(1-t)^{\alpha-1}}{t^{\alpha+1}}\,dt\ =\ (2-z)^{1+\alpha}\,(1-t)^{\alpha-1}\,dt.
+\]
+Writing $u=1-z\in[0,u_*]$, we have $A(z)(2-z)^{1+\alpha}=a(u)(1+u)^{1+\alpha}\le1$ by \eqref{eq:supercond}. Moreover,
+$g(z_*)=1/(1+u_*)\ge1-u_*=z_*$ because $1-u_*^2\le1$. Therefore
+\[
+ \EE\bigl[f(S_k^{\mathrm{base}})\bigr]\ \le\ \int_{g(z_*)}^1 t^k(1-t)^{\alpha-1}\,dt
+ \ \le\ \int_{z_*}^1 t^k(1-t)^{\alpha-1}\,dt\ =\ f(k)\qquad(k\ge m).
+\]
+\Cref{fig:substitution} shows the interval added in the last step.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=8.6cm,y=.95cm,font=\small]
+ \draw[thick] (.25,1.6)--(1,1.6);
+ \draw[thick] (.571429,0)--(1,0);
+ \draw[dashed] (.25,0)--(.571429,0);
+ \node[left] at (.15,1.6) {$z$};
+ \node[left] at (.15,0) {$t=g(z)$};
+ \foreach \x in {.25,.5,.75,1} {
+  \fill (\x,1.6) circle (1.7pt);
+  \fill ({1/(2-\x)},0) circle (1.7pt);
+  \draw[->] (\x,1.49)--({1/(2-\x)},.11);
+ }
+ \node[above] at (.25,1.65) {$z_*$};
+ \node[above] at (1,1.65) {$1$};
+ \node[below] at (.25,-.05) {$z_*$};
+ \node[below] at (.571429,-.05) {$g(z_*)$};
+ \node[below] at (1,-.05) {$1$};
+\end{tikzpicture}
+\caption{Change of variables in the integral for the fair tail.
+The picture uses $z_*=1/4$, so $g(z_*)=4/7$.
+Restoring the dashed interval adds a nonnegative integral.
+This gives the last inequality in the comparison with $f(k)$.}
+\label{fig:substitution}
+\end{figure}
+
+Now couple the original infinite stack with its baseline using the same chronological uniform variables at each site.
+Since $p_j\ge1/2$ for all $j>m$, every arrow in the original stack is at least as likely to point right as its baseline
+counterpart, so $S_k\ge S_k^{\mathrm{base}}$ almost surely. \phantomsection\label{def:infty}Because $f$ is decreasing (with $f(\infty)=0$), it follows
+that $\EE[f(S_k)]\le\EE[f(S_k^{\mathrm{base}})]\le f(k)$ for every $k\ge m$.
+
+For the first modified tail cookie in the last example, see \cref{fig:coupling}.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=9.2cm,y=.92cm,font=\small]
+ \node[left] at (-.03,1.25) {Fair tail};
+ \node[left] at (-.03,0) {Given tail};
+ \foreach \x/\y in {.5/1.25,.583333/0}{
+  \draw[thick] (0,\y)--(\x,\y);
+  \draw[dashed,thick] (\x,\y)--(1,\y);
+  \draw (\x,\y-.13)--(\x,\y+.13);
+  \node[above] at (.24,\y) {right};
+  \node[above] at (.83,\y) {left};
+ }
+ \draw (.5,1.12)--(.5,0);
+ \draw (.583333,1.25)--(.583333,.13);
+ \foreach \x in {.505,.520,.535,.550,.565} \draw[thin] (\x,.04)--(\x+.012,1.21);
+ \node[above] at (.5,1.38) {$1/2$};
+ \node[below] at (.583333,-.13) {$7/12$};
+ \node[below] at (0,0) {$0$};
+ \node[below] at (1,0) {$1$};
+\end{tikzpicture}
+\caption{Using the same uniform draw in both stacks.
+For the sixth cookie in Row~6, the shaded interval has length $1/12$.
+A draw there changes a fair left arrow to a right arrow. No draw changes
+a right arrow to a left arrow.}
+\label{fig:coupling}
+\end{figure}
+
+\emph{Tail extinction bound.} \phantomsection\label{def:tau}Let $\tau=\inf\{n\ge0:V_n\in\{0,\dots,m-1\}\}$. For any $k\ge m$, the stopped process
+$f(V_{n\wedge\tau})$ is a nonnegative supermartingale, so for every $n\ge0$,
+\[
+ f(k)\ \ge\ \EE_k\bigl[f(V_{n\wedge\tau})\bigr]
+ \ \ge\ \EE_k\bigl[f(V_\tau)\,\ind_{\{\tau\le n\}}\bigr]
+ \ \ge\ f(m-1)\,\PP_k(\tau\le n),
+\]
+using that $f$ is decreasing on $\{0,\dots,m-1\}$. Letting $n\to\infty$ yields $h_k\le\PP_k(\tau<\infty)\le f(k)/f(m-1)$
+for every $k\ge m$. If in addition $\EE[f(S_j)]\le f(j)$ holds for every $1\le j<m$, the same argument with
+\phantomsection\label{def:tauzero}$\tau_0=\inf\{n\ge0:V_n=0\}$ gives the sharper bound $h_k\le f(k)/f(0)$.
+
+\emph{Finite exit system and rate.} Fix $K\ge\max(2,m)$ and consider the exit time \phantomsection\label{def:sigma}$\sigma_K=\inf\{n\ge0:V_n=0\text{ or }V_n\ge K\}$ (\cref{fig:exit}).
+By ellipticity ($p_j<1$ almost surely), from every state $k\in\{1,\dots,K-1\}$ the probability of immediate extinction
+(first $k$ arrows all left) is strictly positive, uniformly over $\{1,\dots,K-1\}$. Hence $\PP_k(\sigma_K<\infty)=1$,
+\phantomsection\label{def:Pint}the interior matrix $P_{\mathrm{int}}=(P_{kj})_{1\le k,j\le K-1}$
+has maximum row sum strictly less than $1$, and
+$(I-P_{\mathrm{int}})^{-1}=\sum_{n\ge0}P_{\mathrm{int}}^n$ has nonnegative entries.
+The Dirichlet
+system $(I-P_{\mathrm{int}})H^{\mathrm{int}}=r_{\mathrm{top}}$ for $H^{\mathrm{int}}_k=\PP_k(V_{\sigma_K}\ge K)$
+is uniquely solvable, where $r_{\mathrm{top}}(k)=\PP(S_k\ge K)$. Because $\{S_k=j\}$ for $1\le k\le K-1$ and
+$0\le j\le K-1$ occurs if and only if the $(k+j)$-th arrow is the $k$-th left arrow, every entry of $P_{\mathrm{int}}$
+and $r_{\mathrm{top}}$ depends only on the first $(K-1)+(K-1)=2K-2$ cookies per site.
+
+\Cref{fig:exitdata} shows how the last required arrow depends on row and column.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=.73cm,y=.72cm,font=\small]
+ \foreach \k in {1,...,4}{
+  \foreach \j in {0,...,4}{
+   \pgfmathtruncatemacro{\n}{\k+\j}
+   \node at (\j,-\k) {$\n$};
+  }
+  \node at (-1.1,-\k) {$\k$};
+ }
+ \foreach \j in {0,...,4} \node at (\j,0) {$\j$};
+ \draw (-.50,-.50) rectangle (4.50,-4.50);
+ \node at (-1.1,0) {$k\backslash j$};
+ \draw (3.57,-4.41) rectangle (4.43,-3.59);
+ \draw[->] (4.53,-4)--(6.15,-4);
+ \node[right] at (6.2,-4) {last required arrow};
+ \node[right] at (6.2,-1) {$K=5$};
+ \node[right] at (6.2,-2) {entry in cell is $k+j$};
+ \node[right] at (6.2,-3) {maximum $2K-2=8$};
+\end{tikzpicture}
+\caption{How many arrows determine the exit system? The event
+$S_k=j$ ends with the $k$-th left arrow at time $k+j$.
+Column zero accounts for extinction. The other columns form the
+interior transition block. Whatever mass remains exits above.}
+\label{fig:exitdata}
+\end{figure}
+
+Finally, survival from $V_0=1$ requires reaching $[K,\infty]$ before $0$, so $1-h_1\le J_K=H^{\mathrm{int}}_1$. By the
+strong Markov property at $\sigma_K$, on the event $\{V_{\sigma_K}\ge K\}$ the conditional probability of subsequently
+hitting $0$ is $h_{V_{\sigma_K}}\le f(V_{\sigma_K})/f(m-1)\le f(K)/f(m-1)$. Hence
+\[
+ J_K\Bigl(1-\frac{f(K)}{f(m-1)}\Bigr)\ \le\ 1-h_1\ \le\ J_K.
+\]
+Multiplying by $\EE[p_1]$ and applying \cref{lem:excursion} gives \eqref{eq:enclosure}. \phantomsection\label{def:beta}Extending the integral to
+$[0,1]$ gives the beta integral
+\[
+ f(K)\le \mathrm{B}(K+1,\alpha)
+ =\frac{\Gamma(K+1)\Gamma(\alpha)}{\Gamma(K+1+\alpha)}
+ \le K^{-\alpha}\Gamma(\alpha).
+\]
+For the last estimate, $z^K\le e^{-K(1-z)}$ on $[0,1]$.
+Substitute $K(1-z)$ in the resulting integral and extend the upper
+limit from $K$ to infinity.
+\end{proof}
+
+\section{Certified computations and open problems}\label{sec:examples}
+
+\leavevmode\phantomsection\label{def:examples}We illustrate \cref{thm:bounded}, \cref{prop:hyper}, and \cref{thm:exit}
+on six concrete cookie stacks using the standalone verification program \texttt{code/verify\_erw.py}. For Rows~1--5 we average over all arrow words of length $M$, conditioning
+first on the stack. This gives $a$, $D_k$ and $R_k$ over the rationals,
+with the constant and linear terms of every $R_k$ equal to zero.
+We sum \eqref{eq:tel} for $0\le n<N$, with $N=35{,}000$ for Rows~1--4
+and $N=45{,}000$ for Row~5. Only the coefficients below degree $M$
+are needed. Products modulo $z^M$ preserve them exactly. We enclose
+each coefficient between multiples of $2^{-144}$, rounding each
+endpoint outwards at conversion and multiplication. To each interval
+we add the error in \eqref{eq:tailbound} on both sides.
+\phantomsection\label{def:roundexp}For $\xi=d_{\mathrm{tail}}/(L-1)\le1$
+we bound $e^\xi$ above by the sum through degree $24$ plus
+$\xi^{25}/(25!\,(1-\xi/26))$. Here $n!$ is the factorial. The ratio of successive omitted terms is
+at most $\xi/26$. We bound $(L/(N-1))^\delta$ above by bisection on the
+same grid, raising both sides to the denominator of $\delta$ and
+comparing integers after clearing denominators.
+
+Write \phantomsection\label{def:roundmat}the coefficient matrix of
+\eqref{eq:system} as $\mathcal L+\Delta$, where $\mathcal L$ uses
+midpoints of the intervals for $B_{kj}$. Let \phantomsection\label{def:eta}$\eta$ bound
+$\|\Delta\|_\infty$ by summing the radii in each row after applying
+the absolute values of the coefficients of $D_k$ and taking the largest row sum.
+In the first row we simply sum the radii of $B_{0j}$.
+\phantomsection\label{def:vnorm}For a vector, $\|\cdot\|_\infty$ is
+the maximum absolute entry. \phantomsection\label{def:mnorm}For a
+matrix, $\|\cdot\|_\infty$ is the maximum absolute row sum. We invert $\mathcal L$ over
+the rationals and check both products. The first column of \phantomsection\label{def:invnorm}the inverse
+$\mathcal L^{-1}$ is \phantomsection\label{def:widehat}$\widehat v$, the solution of the midpoint system. In each of these five cases we verify
+\phantomsection\label{def:rho}$\rho=\|\mathcal L^{-1}\|_\infty\eta<1/10$. Since
+$v-\widehat v=-\mathcal L^{-1}\Delta v$, we have
+\[
+ \|v-\widehat v\|_\infty
+ \le \frac{\rho}{1-\rho}\|\widehat v\|_\infty .
+\]
+Using these component bounds and the intervals for $B_{1j}$ in
+\eqref{eq:escformula} gives radii at most $4.63\times10^{-12}$ for
+Rows~1--4 and $1.07\times10^{-10}$ for Row~5.
+
+At each site independently, Row~4 selects Row~1 with probability $1/3$ and Row~3 with
+probability $2/3$. Row~5 includes a negatively biased third cookie ($p_3=2/5<1/2$), demonstrating that
+\cref{thm:bounded} handles signed drifts with no modification.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Cookie stack specification & $\delta$ & Lower bound & Upper bound \\
+\midrule
+$(19/20,\,9/10,\,17/20)$ & $2.4$ & $0.89381259606$ & $0.89381259608$ \\
+$(19/20,\,17/20,\,9/10)$ & $2.4$ & $0.89062441681$ & $0.89062441683$ \\
+$(17/20,\,9/10,\,19/20)$ & $2.4$ & $0.70521226964$ & $0.70521226966$ \\
+Mixture of Rows~1 and~3 with weights $1/3,\,2/3$ & $2.4$ & $0.76502333737$ & $0.76502333739$ \\
+$(9/10,\,4/5,\,2/5,\,19/20)$ (signed third cookie) & $2.1$ & $0.7546824417\phantom{0}$ & $0.7546824420\phantom{0}$ \\
+Five cookies $9/10$, then $p_j=\frac12\bigl(1+\frac{1}{(j-4)(j-3)}\bigr)$ ($j\ge6$) & $4.5$ & $0.79995053448$ & $0.79995056983$ \\
+\bottomrule
+\end{tabular}
+\caption{Certified outward-rounded two-sided enclosures for the annealed escape probability $\esc$, reproduced by
+\texttt{code/verify\_erw.py}. Rows~1--5 use \cref{thm:bounded} and \cref{prop:hyper}; Row~6 uses \cref{thm:exit} at
+$K=512$ with $\alpha=3$.}
+\label{tab:examples}
+\end{table}
+
+\begin{proof}[Proof of \cref{cor:examples}]
+Rows~1 and~2 of \cref{tab:examples} share $p_1=19/20$ and $\delta=(9/10)+(4/5)+(7/10)=12/5$, yet subtracting the
+enclosures gives
+\begin{align*}
+ \esc(19/20,9/10,17/20)-\esc(19/20,17/20,9/10)
+ &\in [0.00318817923,\,0.00318817927].
+\end{align*}
+The lower endpoint exceeds $3.188\times10^{-3}$.
+
+One can see the ordering directly. Pass from Row~2 to Row~1.
+For visits two and three, the probabilities of two right arrows and
+of two left arrows are unchanged. The probability of left then right
+decreases by $9/10-17/20=1/20$ and that of right then left increases
+by the same amount. Couple the pairs by moving exactly this mass
+from left then right to right then left. Use the same arrows for every
+other visit. The number of right arrows in each initial segment
+can only increase, and with positive probability it increases at visit
+two. This is the strict comparison in~\cite[Theorem~1.8]{Pet13}.
+\end{proof}
+
+\Cref{fig:compare} shows how the switch changes the escape probability.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=1.74cm,y=.76cm,font=\small]
+ \draw[->] (-.34,0)--(4.85,0) node[right] {$\esc$};
+ \foreach \x/\t in {0/890,1/891,2/892,3/893,4/894} {
+  \draw (\x,.10)--(\x,-.1) node[below] {$0.\t$};
+ }
+ \node[left] at (-.34,2.28) {Row 1};
+ \node[left] at (-.34,1.12) {Row 2};
+ \draw[dashed] (3.812596,0)--(3.812596,2.28);
+ \draw[dashed] (.624417,0)--(.624417,2.28);
+ \fill (3.812596,2.28) circle (2.4pt);
+ \draw[thick,fill=white] (.624417,1.12) circle (2.4pt);
+ \draw[<->,thick] (.624417,1.74)--(3.812596,1.74) node[midway,above=2pt] {$0.00318818$};
+\end{tikzpicture}
+\caption{Switching only the second and third cookies. Both stacks
+start with $19/20$ and have drift $12/5$. The displayed gap is rounded.
+The enclosures in \cref{tab:examples} are narrower than the plotting symbols.}
+\label{fig:compare}
+\end{figure}
+
+\leavevmode\phantomsection\label{def:sixth}For the infinite-tail stack in Row~6 of \cref{tab:examples}, the first five cookies have $p_1=\dots=p_5=9/10$ and
+$p_j=\frac12(1+((j-4)(j-3))^{-1})$ for $j\ge6$, giving total drift $\delta=5(4/5)+\sum_{j\ge6}((j-4)(j-3))^{-1}=4+1/2=9/2$.
+For the $m=5$ baseline, $a(u)=(1-4u/5)^5\le e^{-4u}$ and $(1+u)^4\le e^{4u}$ on $[0,1]$, so \eqref{eq:supercond} holds
+even at the endpoint $\alpha=3$ on the entire interval $[0,1]$ ($z_*=0$). The direct criterion in \cref{thm:exit}
+applies even though $\delta_5=1+\alpha$. Hence $f(k)=\int_0^1 z^k(1-z)^2\,dz=2/((k+1)(k+2)(k+3))$.
+For $K=512$ we compute interval bounds for $\PP(S_k=j)$,
+$1\le k<K$ and $0\le j<K$, using the first $2K-2=1022$ arrows.
+We keep the distribution of the number of right arrows below $K$.
+For the entry $(k,j)$ we multiply the probability of $j$ right
+arrows through time $k+j-1$ by the probability of a left arrow
+at time $k+j$. In this example the stack is deterministic.
+For $1\le k\le4$ these intervals verify
+\[
+ \EE[f(S_k)]\le f(K)+
+ \sum_{j=0}^{K-1}\PP(S_k=j)\bigl(f(j)-f(K)\bigr)\le f(k).
+\]
+The first inequality uses monotonicity. We can therefore use
+$f(0)=1/3$ in the denominator.
+
+\leavevmode\phantomsection\label{def:exitres}Let $\mathcal A=I-P_{\mathrm{int}}$,
+let $b_0$ have entries $\PP(S_k=0)$ and let $w$ solve $\mathcal A w=b_0$.
+Then $w$ is the vector of lower-exit probabilities, so $U=(9/10)(1-w_1)$.
+Floating point elimination with one correction proposes a vector
+$\widehat w$ and a separate solve proposes a positive vector $y$.
+We check the following inequalities using integer interval arithmetic
+on the grid above, with $\mathbf 1$ the vector of ones.
+\[
+ \mathcal A y\ge\mathbf 1,\qquad
+ \|\mathcal A\widehat w-b_0\|_\infty\,y_1<10^{-20}.
+\]
+By the convergent series for $\mathcal A^{-1}$ in the proof of \cref{thm:exit},
+its entries are nonnegative. Thus $\mathcal A^{-1}\mathbf 1\le y$,
+so $|w_1-\widehat w_1|<10^{-20}$. Inserting the resulting interval for
+$U$ and $f(K)/f(0)=6/(513\cdot514\cdot515)$ into \eqref{eq:enclosure}
+gives Row~6 of \cref{tab:examples}.
+
+\section*{Open problems}
+\begin{enumerate}
+\item \emph{Dependence between sites.}
+How far can the escape probability vary among stationary ergodic
+environments with the same single-site stack law?
+The proof of \cref{lem:excursion} relies on fresh independent stacks
+to identify the transition law from $V_n$ alone. With spatial
+dependence the earlier crossing counts may give information about
+the next stack.
+\item \emph{Approach to criticality.}
+Along a smooth family of bounded stacks with $\delta\downarrow1$,
+when does $\esc/(\delta-1)$ tend to a finite positive limit?
+The pole coefficient $c$ in \cref{prop:hyper} diverges, so the
+estimates here do not give uniform control of the inverse matrix.
+\item \emph{Negative drifts in an infinite tail.}
+Can one obtain computable enclosures when the sum of the expected
+negative parts of the cookie drifts is finite?
+The comparison $S_k\ge S_k^{\mathrm{base}}$ in \cref{thm:exit} can
+fail because a negative drift beyond the prefix can turn a baseline
+right arrow into a left one.
+\item \emph{Return from a high exit.}
+For finite $\delta>1$, when is $U-\esc$ of order $K^{1-\delta}$?
+The upper bound in \cref{thm:exit} does not yield a matching lower
+estimate. In particular, the proof replaces all overshoots by the
+smallest possible exit height.
+\item \emph{Conditioning for long stacks.}
+If all cookie probabilities stay in a fixed closed subinterval of
+$(0,1)$ and the total drift stays in a fixed closed subinterval of
+$(1,\infty)$, how rapidly can the maximum absolute row sum of the
+inverse of the matrix in \eqref{eq:system} grow with $M$?
+The proof of \cref{thm:bounded} uses eventual absorption or escape
+to prove uniqueness. It does not bound the residual of a
+unit vector away from zero uniformly in $M$. A bound uniform over these stacks would predict the precision needed
+to certify an escape probability before forming the matrix.
+\end{enumerate}
+
+\section*{Code and data availability}
+Run \texttt{python code/verify\_erw.py} with Python 3.9 or later and
+assertions enabled. The program uses the standard library. It checks all
+six intervals and both endpoints of the difference in \cref{cor:examples}.
+For the sixth example, the error printed beside the enclosure concerns
+only the lower-exit solve. The enclosure itself also includes the
+possible return from above $K$.
+{\sloppy The standalone verification script \texttt{code/verify\_erw.py} and its saved output
+\texttt{code/verify\_output.txt} are available with the source files and the compiled paper at
+\url{https://github.com/yspennstate/excited-random-walk-escape-probability}. No observational data were generated or
+analysed. The Math Brain method is described at
+\url{https://github.com/yspennstate/math-brain-public}. The Math Brain research atlas is at
+\url{https://yspennstate.github.io/math-brain/}.\par}
+
+\section*{Acknowledgments}
+The project's Claude, Codex and Gemini agents were connected to
+Math Brain~\cite{MathBrainRepo,MathBrainPaper} within the Brain
+framework~\cite{BrainFramework}.
+
+\section*{Funding}
+The research presented in this paper was supported by the European Research Council (ERC) under the European Union's
+Horizon Europe research and innovation program (grant agreement No.~101041711). It was also supported by the Simons
+Foundation as part of the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, by Convex Nexus
+Capital, by the Israel Science Foundation (grant number 2258/19 and ISF Grant 4101/25), and by Axia through the BRAG
+Research Partnership. Computational resources were provided in part by Google Cloud through its education credits program
+(credit 530550103).
+
+\section*{Declaration of competing interest}
+The author holds equity in Heights Labs and in Convex Nexus Capital and has a management role at Convex Nexus Capital.
+Convex Nexus Capital is included in the funding declaration above.
+
+\clearpage
+\section*{Declaration of generative AI use}
+This paper is part of a research project on AI systems working on open problems in mathematics. The author chose the
+research problem, set the goals and directed the agents. Benjamini and Wilson~\cite{BW03} introduced
+excited random walks following Davis's work~\cite{Dav96}.
+Zerner~\cite{Zer05} and Basdevant and Singh~\cite{BS08} studied
+transience and speed for nonnegative cookies.
+Kosygina and Zerner~\cite{KZ08} gave the criteria for bounded stacks
+of either drift sign. Their survey~\cite{KZ13} asks for the escape
+probability in Problem~3.12. The proof uses the forward branching
+description of excursions~\cite{KZ08,KZ14}.
+Our contributions are the finite system in \cref{thm:bounded}, its
+evaluation and error estimate in \cref{prop:hyper}, the exit bounds
+in \cref{thm:exit} and the size of the difference in
+\cref{cor:examples}. Its sign follows from Peterson~\cite{Pet13}.
+
+An OpenAI Codex agent (model gpt-6.2-astra, reasoning effort xhigh) developed the generating-function
+decomposition, the $M\times M$ linear system, the hypergeometric and telescoping formulas, and the beta-tail
+supermartingale construction. A Gemini agent (model gemini-4-neon-xhigh) drafted the
+manuscript and its first two diagrams, checked the arguments and wrote the original
+numerical program. A second Gemini agent (model gemini-4-neon-xhigh) reviewed
+the proofs and computations. A third Gemini agent checked the literature.
+Anthropic Claude reviewed the presentation and revised the disclosures.
+
+A second OpenAI Codex agent checked the kernel argument and the exit proof.
+It corrected the rank statement and the row estimate, supplied the pathwise
+excursion argument, and replaced the numerical program with integer interval
+and rational arithmetic. It also checked the prior literature on
+strict comparisons and clarified the attribution. It derived the error bounds for the two linear solves,
+checked the six enclosures, added illustrations and revised the notation table.
+A separate Claude reviewer checked the proofs, the six numerical
+enclosures and the presentation. No proof assistant was used.
+The author is responsible for the mathematical claims, the numerical
+bounds and the decision to publish.
+
+\begin{thebibliography}{MB2}
+\raggedright
+
+\bibitem{BS08} A.-L.~Basdevant and A.~Singh, On the speed of a cookie random walk, \emph{Probab. Theory Related Fields}
+\textbf{141} (2008), no.~3--4, 625--645. \url{https://doi.org/10.1007/s00440-007-0096-8}
+
+\bibitem{BW03} I.~Benjamini and D.~B. Wilson, Excited random walk, \emph{Electron. Commun. Probab.} \textbf{8} (2003),
+86--92. \url{https://doi.org/10.1214/ECP.v8-1072}
+
+\bibitem{Dav96} B.~Davis, Weak limits of perturbed random walks and the equation
+$Y_t=B_t+\alpha\sup\{Y_s:s\le t\}+\beta\inf\{Y_s:s\le t\}$, \emph{Ann. Probab.} \textbf{24} (1996), no.~4, 2007--2023.
+\url{https://doi.org/10.1214/aop/1041903215}
+
+\bibitem{DK12} D.~Dolgopyat and E.~Kosygina, Scaling limits of recurrent excited random walks on integers,
+\emph{Electron. Commun. Probab.} \textbf{17} (2012), no.~35, 1--14. \url{https://doi.org/10.1214/ECP.v17-2213}
+
+\bibitem{HS12} M.~Holmes and T.~S. Salisbury, A combinatorial result with applications to self-interacting random
+walks, \emph{J. Combin. Theory Ser. A} \textbf{119} (2012), no.~2, 460--475.
+\url{https://doi.org/10.1016/j.jcta.2011.10.004}
+
+\bibitem{KM11} E.~Kosygina and T.~Mountford, Limit laws of transient excited random walks on integers, \emph{Ann. Inst.
+Henri Poincar\'e Probab. Stat.} \textbf{47} (2011), no.~2, 575--600. \url{https://doi.org/10.1214/10-AIHP376}
+
+\bibitem{KP17} E.~Kosygina and J.~Peterson, Excited random walks with Markovian cookie stacks, \emph{Ann. Inst. Henri
+Poincar\'e Probab. Stat.} \textbf{53} (2017), no.~3, 1458--1497. \url{https://doi.org/10.1214/16-AIHP761}
+
+\bibitem{KZ08} E.~Kosygina and M.~P. W. Zerner, Positively and negatively excited random walks on integers, with
+branching processes, \emph{Electron. J. Probab.} \textbf{13} (2008), no.~64, 1952--1979.
+\url{https://doi.org/10.1214/EJP.v13-572}
+
+\bibitem{KZ13} E.~Kosygina and M.~P. W. Zerner, Excited random walks: results, methods, open problems, \emph{Bull.
+Inst. Math. Acad. Sin. (N.S.)} \textbf{8} (2013), no.~1, 105--157. \url{https://arxiv.org/abs/1204.1895}
+
+\bibitem{KZ14} E.~Kosygina and M.~P. W. Zerner, Excursions of excited random walks on integers, \emph{Electron. J.
+Probab.} \textbf{19} (2014), no.~25, 1--25. \url{https://doi.org/10.1214/EJP.v19-2940}
+
+\bibitem{Pet12} J.~Peterson, Large deviations and slowdown asymptotics for one-dimensional excited random walks,
+\emph{Electron. J. Probab.} \textbf{17} (2012), no.~48, 1--24. \url{https://doi.org/10.1214/EJP.v17-1726}
+
+\bibitem{Pet13} J.~Peterson, Strict monotonicity properties in one-dimensional excited random walks, \emph{Markov
+Process. Related Fields} \textbf{19} (2013), no.~4, 721--734. \url{https://arxiv.org/abs/1210.4518}
+
+\bibitem{Sh26} Y.~Shmalo, Ballisticity for positive excited random walks without bounded cookie
+stacks, preprint, version~4 (2026). \url{https://doi.org/10.5281/zenodo.24295299}
+
+\bibitem{Zer05} M.~P. W. Zerner, Multi-excited random walks on integers, \emph{Probab. Theory Related Fields}
+\textbf{133} (2005), no.~1, 98--122. \url{https://doi.org/10.1007/s00440-004-0417-0}
+
+\bibitem[MB1]{MathBrainRepo} Y.~Shmalo, \emph{Math research brain}, public description of the method, 2026.
+\url{https://github.com/yspennstate/math-brain-public}
+
+\bibitem[MB2]{MathBrainPaper} Y.~Shmalo, \emph{Math Brain: shared, auditable memory for multi-agent mathematical
+research}, 2026. \url{https://doi.org/10.5281/zenodo.24156239},
+\url{https://github.com/yspennstate/math-brain-shared-auditable-memory}
+
+\bibitem[BF]{BrainFramework} Y.~Shmalo, \emph{Brain Framework}, public description of the method, 2026.
+\url{https://github.com/yspennstate/brain-framework-public}
+
+\end{thebibliography}
+
+\clearpage
+\section*{Table of notation}\label{sec:notation}
+\normalsize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.30}
+\setlength{\LTpre}{4pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.44\textwidth}>{\raggedright\arraybackslash}p{0.125\textwidth}>{\raggedright\arraybackslash}p{0.13\textwidth}@{}}
+\toprule
+Symbol & Meaning & Section & Introduced\\
+\midrule
+\endfirsthead
+\toprule
+Symbol & Meaning & Section & Introduced\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+$\ZZ$, $x$ & Integers and a lattice site. & \mbox{\cref{sec:intro}} & \mbox{\hyperref[def:walk]{p.~\pageref*{def:walk}}}\\
+$j$, $p_j(x)$ & Visit number and probability of a right step from $x$ on that visit. & \mbox{\cref{sec:intro}} & \mbox{\hyperref[def:walk]{p.~\pageref*{def:walk}}}\\
+$\omega$ & Environment consisting of all the cookie stacks. & \mbox{\cref{sec:intro}} & \mbox{\hyperref[def:walk]{p.~\pageref*{def:walk}}}\\
+$\PP$, $\EE$ & Annealed probability and expectation, averaging arrows and stacks. & \mbox{\cref{sec:intro}} & \mbox{\hyperref[def:law]{p.~\pageref*{def:law}}}\\
+i.i.d. & Independent and identically distributed across sites. & \mbox{\cref{sec:intro}} & \mbox{\hyperref[def:law]{p.~\pageref*{def:law}}}\\
+Ellipticity & All cookie probabilities are strictly between zero and one almost surely. & \mbox{\cref{sec:intro}} & \mbox{\hyperref[def:law]{p.~\pageref*{def:law}}}\\
+$p_j$ & Right-step probability of the $j$-th cookie at one fresh site. & \mbox{\cref{sec:intro}} & \mbox{\hyperref[def:stack]{p.~\pageref*{def:stack}}}\\
+$O$ & Bound by a constant multiple of the indicated quantity. & \mbox{\cref{sec:intro}} & \mbox{\hyperref[def:bigO]{p.~\pageref*{def:bigO}}}\\
+$\delta$ & Expected sum of signed cookie drifts per site, possibly infinite in the nonnegative case. & \mbox{\cref{sec:intro}} & \mbox{\hyperref[eq:drift]{p.~\pageref*{eq:drift}}}\\
+$\esc$ & Probability of never returning to the starting site. & \mbox{\cref{sec:intro}} & \mbox{\hyperref[eq:esc]{p.~\pageref*{eq:esc}}}\\
+$M$, $W$ & Prefix length before the fair tail, and word of the first $M$ arrows. & \mbox{\cref{sec:intro}} & \mbox{\hyperref[def:word]{p.~\pageref*{def:word}}}\\
+$S$, $F$ & Numbers of right and left arrows in $W$. A failure is a left arrow. & \mbox{\cref{sec:intro}} & \mbox{\hyperref[def:SF]{p.~\pageref*{def:SF}}}\\
+$k$, $s_k$ & Left-arrow index and count of preceding rights in $W$ when $F\ge k$. & \mbox{\cref{sec:intro}} & \mbox{\hyperref[def:SF]{p.~\pageref*{def:SF}}}\\
+$E$, $\ind_E$ & Indicator of an event $E$. & \mbox{\cref{sec:intro}} & \mbox{\hyperref[def:ind]{p.~\pageref*{def:ind}}}\\
+$\CC$, $z$, $u$ & Complex numbers, generating variable and $u=1-z$. & \mbox{\cref{sec:intro}} & \mbox{\hyperref[def:gf]{p.~\pageref*{def:gf}}}\\
+$0^0$, $z^\infty$ & Generating function conventions, one and zero respectively for $\lvert z\rvert<1$. & \mbox{\cref{sec:intro}} & \mbox{\hyperref[def:gf]{p.~\pageref*{def:gf}}}\\
+$[z^j]$, $[u^j]$ & Coefficient of degree $j$ at zero in the indicated variable. & \mbox{\cref{sec:intro}} & \mbox{\hyperref[def:coeff]{p.~\pageref*{def:coeff}}}\\
+Empty product & Equals one, in particular before the first iteration. & \mbox{\cref{sec:intro}} & \mbox{\hyperref[def:empty]{p.~\pageref*{def:empty}}}\\
+$g(z)$ & Generating function of the number of right arrows before one fair left arrow. & \mbox{\cref{sec:intro}} & \mbox{\hyperref[eq:gA]{p.~\pageref*{eq:gA}}}\\
+$A(z)$, $a(u)$ & Bounded-stack polynomial and its expansion about $z=1$. & \mbox{\cref{sec:intro}} & \mbox{\hyperref[eq:gA]{p.~\pageref*{eq:gA}}}\\
+$b$ & Transformed variable $1/(1-z)$. & \mbox{\cref{sec:intro}} & \mbox{\hyperref[def:gn]{p.~\pageref*{def:gn}}}\\
+$n$, $g_n(z)$ & Iteration index and $n$-fold iterate of $g$, starting with the identity. & \mbox{\cref{sec:intro}} & \mbox{\hyperref[def:gn]{p.~\pageref*{def:gn}}}\\
+$i$, $g_i$ & Product index starting at zero and the corresponding iterate. & \mbox{\cref{sec:intro}} & \mbox{\hyperref[def:gn]{p.~\pageref*{def:gn}}}\\
+$W_n(z)$ & Product of $A$ along the first $n$ iterates, with empty product one. & \mbox{\cref{sec:intro}} & \mbox{\hyperref[def:gn]{p.~\pageref*{def:gn}}}\\
+$G_k(z)$ & Generating series formed by summing the weighted powers of the iterates. & \mbox{\cref{sec:intro}} & \mbox{\hyperref[eq:GB]{p.~\pageref*{eq:GB}}}\\
+$B_{kj}$ & Coefficient of $z^j$ in $G_k$, for $0\le j<M$. & \mbox{\cref{sec:intro}} & \mbox{\hyperref[eq:GB]{p.~\pageref*{eq:GB}}}\\
+$k$, $j$ & Row and coefficient indices of the Green matrix, respectively. & \mbox{\cref{sec:intro}} & \mbox{\hyperref[eq:GB]{p.~\pageref*{eq:GB}}}\\
+$D_k(z)$ & Correction polynomial for the $k$-th row, due to failures inside the prefix. & \mbox{\cref{sec:intro}} & \mbox{\hyperref[eq:Dk]{p.~\pageref*{eq:Dk}}}\\
+$v$, $v_j$ & Unknown vector and its coordinates in the finite system. & \mbox{\cref{sec:intro}} & \mbox{\hyperref[def:system]{p.~\pageref*{def:system}}}\\
+$H_k$ & Linear combination of $B_{kj}$ against $v_j$. At the solution it gives extinction from $k$. & \mbox{\cref{sec:intro}} & \mbox{\hyperref[def:system]{p.~\pageref*{def:system}}}\\
+$l$, $H_l$ & Index and value in the finite sum defining a correction row. & \mbox{\cref{sec:intro}} & \mbox{\hyperref[eq:system]{p.~\pageref*{eq:system}}}\\
+$H_0$ & Normalization, fixing the extinction probability at zero. & \mbox{\cref{sec:intro}} & \mbox{\hyperref[eq:system]{p.~\pageref*{eq:system}}}\\
+$H_1$ & Extinction probability from one in the bounded case. & \mbox{\cref{sec:intro}} & \mbox{\hyperref[eq:escformula]{p.~\pageref*{eq:escformula}}}\\
+$a_m$ & Coefficient of $u^m$ in $a$. & \mbox{\cref{sec:intro}} & \mbox{\hyperref[def:roots]{p.~\pageref*{def:roots}}}\\
+$\lambda_i$ & Reciprocal roots of $a$, counted with multiplicity and padded with zeros to length $M$. & \mbox{\cref{sec:intro}} & \mbox{\hyperref[def:roots]{p.~\pageref*{def:roots}}}\\
+$ {}_{M+1}F_M$ & Generalized hypergeometric function with $M+1$ numerator and $M$ denominator parameters. & \mbox{\cref{sec:intro}} & \mbox{\hyperref[def:Fj]{p.~\pageref*{def:Fj}}}\\
+$F_j(b)$ & Value at one with $j$ shifted lower parameters. & \mbox{\cref{sec:intro}} & \mbox{\hyperref[def:Fj]{p.~\pageref*{def:Fj}}}\\
+Parametric excess & Sum of lower parameters less the sum of upper parameters. & \mbox{\cref{sec:intro}} & \mbox{\hyperref[def:Fj]{p.~\pageref*{def:Fj}}}\\
+$\binom{k}{j}$ & Binomial coefficient, taken to be zero when $j>k$. & \mbox{\cref{sec:intro}} & \mbox{\hyperref[eq:hyper]{p.~\pageref*{eq:hyper}}}\\
+$c$, $d_k$ & Pole coefficient and constant chosen to cancel the first two powers of $u$. & \mbox{\cref{sec:intro}} & \mbox{\hyperref[def:tel]{p.~\pageref*{def:tel}}}\\
+$T_k(z)$ & Rational function removed by telescoping. & \mbox{\cref{sec:intro}} & \mbox{\hyperref[def:tel]{p.~\pageref*{def:tel}}}\\
+$R_k(u)$ & Remaining polynomial, divisible by $u^2$. & \mbox{\cref{sec:intro}} & \mbox{\hyperref[eq:Rk]{p.~\pageref*{eq:Rk}}}\\
+$u_n$ & Displacement $1-g_n(z)=1/(n+b)$. & \mbox{\cref{sec:intro}} & \mbox{\hyperref[eq:tel]{p.~\pageref*{eq:tel}}}\\
+$d_{\mathrm{tail}}$, $L$ & Coefficient bound and starting index for the product estimate. & \mbox{\cref{sec:intro}} & \mbox{\hyperref[def:tail]{p.~\pageref*{def:tail}}}\\
+$t_i$, $\nu_i$ & Reference point $1/(i+1)$ and bound $1/(i+2/3)$ for $\lvert u_i\rvert$. & \mbox{\cref{sec:intro}} & \mbox{\hyperref[def:tail]{p.~\pageref*{def:tail}}}\\
+$e_i$ & Upper bound for $\lvert a(u_i)\rvert$ in the finite initial product. & \mbox{\cref{sec:intro}} & \mbox{\hyperref[def:tail]{p.~\pageref*{def:tail}}}\\
+$C$, $N$ & Constant bounding the product decay and first omitted summand index. & \mbox{\cref{sec:intro}} & \mbox{\hyperref[def:tail]{p.~\pageref*{def:tail}}}\\
+$\|R_k\|_1$ & Sum of the absolute values of the polynomial coefficients. & \mbox{\cref{sec:intro}} & \mbox{\hyperref[def:norm]{p.~\pageref*{def:norm}}}\\
+$\alpha$ & Chosen positive exponent smaller than $\delta-1$. & \mbox{\cref{sec:intro}} & \mbox{\hyperref[def:deltam]{p.~\pageref*{def:deltam}}}\\
+$m$, $\delta_m$ & Length and expected drift of a finite prefix of a nonnegative stack. & \mbox{\cref{sec:intro}} & \mbox{\hyperref[def:deltam]{p.~\pageref*{def:deltam}}}\\
+$a(u)$ & Stack polynomial after replacing all cookies beyond $m$ by fair ones. & \mbox{\cref{sec:intro}} & \mbox{\hyperref[def:deltam]{p.~\pageref*{def:deltam}}}\\
+$u_*$ & Upper endpoint for the supermartingale inequality in the variable $u$. & \mbox{\cref{sec:intro}} & \mbox{\hyperref[eq:supercond]{p.~\pageref*{eq:supercond}}}\\
+$z_*$ & Lower limit $1-u_*$ of the integral. & \mbox{\cref{sec:intro}} & \mbox{\hyperref[def:fk]{p.~\pageref*{def:fk}}}\\
+$f(k)$ & Positive decreasing integral used to bound the probability of extinction. & \mbox{\cref{sec:intro}} & \mbox{\hyperref[def:fk]{p.~\pageref*{def:fk}}}\\
+$K$ & Upper exit threshold for the finite strip. & \mbox{\cref{sec:intro}} & \mbox{\hyperref[def:upper]{p.~\pageref*{def:upper}}}\\
+$J_K$ & Probability from one of reaching or crossing $K$ before zero. & \mbox{\cref{sec:intro}} & \mbox{\hyperref[def:upper]{p.~\pageref*{def:upper}}}\\
+$U$ & Upper bound $\EE[p_1]J_K$ for the escape probability. & \mbox{\cref{sec:intro}} & \mbox{\hyperref[def:upper]{p.~\pageref*{def:upper}}}\\
+$\mathrm B$ & Euler beta function. & \mbox{\cref{sec:intro}} & \mbox{\hyperref[eq:enclosure]{p.~\pageref*{eq:enclosure}}}\\
+$\esc(p_1,\ldots)$ & Escape probability for a given deterministic prefix followed by fair coins. & \mbox{\cref{sec:intro}} & \mbox{\hyperref[def:det]{p.~\pageref*{def:det}}}\\
+$S_k$ & Rights before the $k$-th left in a whole stack, with $S_0=0$ and infinity allowed. & \mbox{\cref{sec:forward}} & \mbox{\hyperref[def:chain]{p.~\pageref*{def:chain}}}\\
+$V$, $V_n$ & Forward branching-like chain and its state in generation $n$. Zero and infinity are absorbing. & \mbox{\cref{sec:forward}} & \mbox{\hyperref[def:chain]{p.~\pageref*{def:chain}}}\\
+$h_k$ & Probability of eventual extinction from state $k$. & \mbox{\cref{sec:forward}} & \mbox{\hyperref[def:hk]{p.~\pageref*{def:hk}}}\\
+$P$, $P_{kj}$ & Transition kernel of $V$ and its one-step probability from $k$ to $j$. & \mbox{\cref{sec:forward}} & \mbox{\hyperref[def:P]{p.~\pageref*{def:P}}}\\
+$\PP_k$, $\EE_k$ & Probability and expectation for the chain started at $k$. & \mbox{\cref{sec:forward}} & \mbox{\hyperref[def:P]{p.~\pageref*{def:P}}}\\
+$V_n\ge K$ & Upper exit includes the infinite state. & \mbox{\cref{sec:forward}} & \mbox{\hyperref[def:P]{p.~\pageref*{def:P}}}\\
+$\ZZ_{\ge0}$ & Nonnegative integers. & \mbox{\cref{sec:bounded}} & \mbox{\hyperref[def:Q]{p.~\pageref*{def:Q}}}\\
+$Q$, $Q_{kl}$ & Signed kernel and its entry in row $k$, column $l$, including an auxiliary zeroth row. & \mbox{\cref{sec:bounded}} & \mbox{\hyperref[def:Q]{p.~\pageref*{def:Q}}}\\
+$k$, $l$ & Row and column in the signed kernel. & \mbox{\cref{sec:bounded}} & \mbox{\hyperref[def:Q]{p.~\pageref*{def:Q}}}\\
+$Q_k(z)$ & Generating function $A(z)g(z)^k$ of the signed row. & \mbox{\cref{sec:bounded}} & \mbox{\hyperref[def:Q]{p.~\pageref*{def:Q}}}\\
+$O_k$ & Order bound with a constant allowed to depend on the fixed row $k$. & \mbox{\cref{sec:bounded}} & \mbox{\hyperref[def:Q]{p.~\pageref*{def:Q}}}\\
+$P_k(z)$ & Generating function of the transition law from $k$. & \mbox{\cref{sec:bounded}} & \mbox{\hyperref[def:Pk]{p.~\pageref*{def:Pk}}}\\
+$\operatorname{Re} b$ & Real part of the transformed variable. & \mbox{\cref{sec:bounded}} & \mbox{\hyperref[def:disk]{p.~\pageref*{def:disk}}}\\
+$I$ & Identity operator or identity matrix in the indicated space. & \mbox{\cref{sec:bounded}} & \mbox{\hyperref[def:I]{p.~\pageref*{def:I}}}\\
+$R$ & Arbitrary upper bound on a finite set of positive states. & \mbox{\cref{sec:bounded}} & \mbox{\hyperref[def:finite]{p.~\pageref*{def:finite}}}\\
+$(x)_n$ & Rising factorial, equal to one for $n=0$. & \mbox{\cref{sec:bounded}} & \mbox{\hyperref[def:poch]{p.~\pageref*{def:poch}}}\\
+$u_i$ & Shifted reciprocal used in the tail estimate. & \mbox{\cref{sec:bounded}} & \mbox{\hyperref[def:ui]{p.~\pageref*{def:ui}}}\\
+$x$ & Real variable for comparison of the tail sum with an integral. & \mbox{\cref{sec:bounded}} & \mbox{\hyperref[def:tailx]{p.~\pageref*{def:tailx}}}\\
+$A(z)$ & Generating polynomial for the stack with a fair tail after the first $m$ entries. & \mbox{\cref{sec:exit}} & \mbox{\hyperref[def:baseline]{p.~\pageref*{def:baseline}}}\\
+$\phi(u)$ & Product $a(u)(1+u)^{1+\alpha}$ used to test the prefix. & \mbox{\cref{sec:exit}} & \mbox{\hyperref[def:baseline]{p.~\pageref*{def:baseline}}}\\
+$S_k^{\mathrm{base}}$ & Offspring count in the stack with its tail replaced by fair coins. & \mbox{\cref{sec:exit}} & \mbox{\hyperref[def:Sbase]{p.~\pageref*{def:Sbase}}}\\
+$t$ & Integration variable $t=g(z)$ in the supermartingale estimate. & \mbox{\cref{sec:exit}} & \mbox{\hyperref[def:substitute]{p.~\pageref*{def:substitute}}}\\
+$f(\infty)$ & Value zero at the absorbing upper state. & \mbox{\cref{sec:exit}} & \mbox{\hyperref[def:infty]{p.~\pageref*{def:infty}}}\\
+$\tau$, $n\wedge\tau$ & First entrance below $m$ and the smaller of this time and $n$. & \mbox{\cref{sec:exit}} & \mbox{\hyperref[def:tau]{p.~\pageref*{def:tau}}}\\
+$\tau_0$ & First time the chain hits zero. & \mbox{\cref{sec:exit}} & \mbox{\hyperref[def:tauzero]{p.~\pageref*{def:tauzero}}}\\
+$\sigma_K$ & First exit from the states $1,\ldots,K-1$. & \mbox{\cref{sec:exit}} & \mbox{\hyperref[def:sigma]{p.~\pageref*{def:sigma}}}\\
+$P_{\mathrm{int}}$ & Interior transition block with both exit regions omitted. & \mbox{\cref{sec:exit}} & \mbox{\hyperref[def:Pint]{p.~\pageref*{def:Pint}}}\\
+$H^{\mathrm{int}}$ & Vector of upper-exit probabilities for the interior states. & \mbox{\cref{sec:exit}} & \mbox{\hyperref[def:Pint]{p.~\pageref*{def:Pint}}}\\
+$r_{\mathrm{top}}(k)$ & One-step probability of an upper exit from $k$. & \mbox{\cref{sec:exit}} & \mbox{\hyperref[def:Pint]{p.~\pageref*{def:Pint}}}\\
+$\Gamma$ & Euler gamma function used to evaluate the beta integral. & \mbox{\cref{sec:exit}} & \mbox{\hyperref[def:beta]{p.~\pageref*{def:beta}}}\\
+$n!$ & Factorial in the exponential remainder bound. & \mbox{\cref{sec:examples}} & \mbox{\hyperref[def:roundexp]{p.~\pageref*{def:roundexp}}}\\
+$\xi$ & Exponent $d_{\mathrm{tail}}/(L-1)$ in the product bound. & \mbox{\cref{sec:examples}} & \mbox{\hyperref[def:roundexp]{p.~\pageref*{def:roundexp}}}\\
+$\mathcal L$, $\Delta$ & Midpoint matrix and correction to obtain the true finite system. & \mbox{\cref{sec:examples}} & \mbox{\hyperref[def:roundmat]{p.~\pageref*{def:roundmat}}}\\
+$\|\cdot\|_\infty$ & Maximum absolute coordinate for a vector. & \mbox{\cref{sec:examples}} & \mbox{\hyperref[def:vnorm]{p.~\pageref*{def:vnorm}}}\\
+$\|\cdot\|_\infty$ & Maximum absolute row sum for a matrix. & \mbox{\cref{sec:examples}} & \mbox{\hyperref[def:mnorm]{p.~\pageref*{def:mnorm}}}\\
+$\mathcal L^{-1}$ & Inverse of the rational midpoint matrix. & \mbox{\cref{sec:examples}} & \mbox{\hyperref[def:invnorm]{p.~\pageref*{def:invnorm}}}\\
+$\eta$ & Upper bound for the matrix error in the row sum norm. & \mbox{\cref{sec:examples}} & \mbox{\hyperref[def:eta]{p.~\pageref*{def:eta}}}\\
+$\rho$ & Product of the inverse norm and the matrix error bound. & \mbox{\cref{sec:examples}} & \mbox{\hyperref[def:rho]{p.~\pageref*{def:rho}}}\\
+$\widehat v$ & Solution of the midpoint system. & \mbox{\cref{sec:examples}} & \mbox{\hyperref[def:widehat]{p.~\pageref*{def:widehat}}}\\
+$\mathcal A$ & Interior exit matrix $I-P_{\mathrm{int}}$. & \mbox{\cref{sec:examples}} & \mbox{\hyperref[def:exitres]{p.~\pageref*{def:exitres}}}\\
+$\mathcal A^{-1}$ & Nonnegative inverse for the exit equations. & \mbox{\cref{sec:examples}} & \mbox{\hyperref[def:exitres]{p.~\pageref*{def:exitres}}}\\
+$b_0$ & Column of probabilities of hitting zero in one step. & \mbox{\cref{sec:examples}} & \mbox{\hyperref[def:exitres]{p.~\pageref*{def:exitres}}}\\
+$w$, $\widehat w$ & True and proposed lower-exit probability vectors. & \mbox{\cref{sec:examples}} & \mbox{\hyperref[def:exitres]{p.~\pageref*{def:exitres}}}\\
+$y$, $\mathbf 1$ & Positive comparison vector and vector of ones. & \mbox{\cref{sec:examples}} & \mbox{\hyperref[def:exitres]{p.~\pageref*{def:exitres}}}\\
+\end{longtable}
+\end{document}
