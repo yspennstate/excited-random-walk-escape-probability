@@ -1,5 +1,7 @@
 # Exact Linear Systems and Certified Enclosures for the Escape Probability of One-Dimensional Excited Random Walks
 
+Zenodo: [doi:10.5281/zenodo.25627150](https://doi.org/10.5281/zenodo.25627150) (all versions).
+
 [Read the paper](main.pdf) · [LaTeX source](main.tex) · [Table of notation](main.pdf#page=17)
 
 ## Abstract
